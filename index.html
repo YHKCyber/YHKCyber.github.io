@@ -210,7 +210,7 @@
           <dt>cert</dt>
           <dd>CompTIA Security+ CE <span class="sub">Apr 2025</span></dd>
           <dt>wins</dt>
-          <dd><span class="counter" data-count="5">5</span> competition podium finishes <span class="sub">run <button type="button" class="link-cmd" data-cmd="ctf">ctf</button> for the list</span></dd>
+          <dd><span class="counter" data-count="7">7</span> competition podium finishes <span class="sub">run <button type="button" class="link-cmd" data-cmd="ctf">ctf</button> for the list</span></dd>
         </dl>
 
         <a class="btn" href="https://www.linkedin.com/in/yegorkryvenka" target="_blank" rel="noopener noreferrer">
@@ -254,7 +254,8 @@
   const LINKS = {
     linkedin: { url: 'https://www.linkedin.com/in/yegorkryvenka', desc: 'connect with me' },
     github:   { url: 'https://github.com/YHKCyber', desc: 'code & repos' },
-    ncl:      { url: 'https://cyberskyline.com/report/Y77QX1DVRFUX', desc: 'National Cyber League scouting report' },
+    ncl:      { url: 'https://cyberskyline.com/report/Y77QX1DVRFUX', desc: 'National Cyber League scouting report (Spring 2026 team game)' },
+    'ncl-individual': { url: 'https://cyberskyline.com/report/Y1B7A27DLQQ5', desc: 'National Cyber League scouting report (Fall 2026 individual game)' },
     credly:   { url: 'https://www.credly.com/badges/71181040-3236-499c-9ae0-dd2da5689234/public_url', desc: 'verify Security+' },
     resume:   { url: '/resume/', desc: 'latest resume (PDF)' },
   };
@@ -296,9 +297,12 @@
     { place: '1st', event: 'Blue Team Con — Last Minute CTF 2026 · 1st of ~60', year: '2026', podium: true },
     { place: '1st', event: 'PICMC Cyber Challenge', year: '2026', podium: true },
     { place: '1st', event: 'MAGIC CTF 18', year: '', podium: true },
+    { place: '2nd', event: 'Boilerstorm', year: '2026', podium: true },
+    { place: '2nd', event: 'Hack K-State CaTF', year: '2026', podium: true },
     { place: '2nd', event: 'Lockheed Martin CyberQuest Competition', year: '2025', podium: true },
     { place: '3rd', event: 'VelocityX Cyber Escape Room Challenge', year: '', podium: true },
     { place: '99th pct', event: 'National Cyber League — Spring 2026 Team Game', year: '2026' },
+    { place: '98th pct', event: 'National Cyber League — Fall 2026 Individual Game', year: '2026' },
   ];
 
   /* ── dom ──────────────────────────────────────────────── */
@@ -402,7 +406,7 @@
       `<span>${esc(c.event)}${c.year ? ` <span class="dim">${esc(c.year)}</span>` : ''}</span>`
     ).join('');
     return `<div class="dim">competition wins</div><div class="grid">${rows}</div>
-      <div class="chips">${linkChip('ncl scouting report ↗', 'ncl')}</div>`;
+      <div class="chips">${linkChip('ncl team report ↗', 'ncl')}${linkChip('ncl individual report ↗', 'ncl-individual')}</div>`;
   }
 
   function linkList() {
