@@ -6,7 +6,7 @@ Personal link page for Yegor H. Kryvenka (GitHub Pages, served from `main`).
 
 - Single file: `index.html` holds all HTML, CSS and JS. No build step, no dependencies beyond Google Fonts (Geist Mono for body text, Geist Pixel for the name, counter and headings; Geist Pixel has one weight, so those stay at 400).
 - Keep it simple and fast: dark terminal aesthetic, one accent color (`--acc: #6ee4a5`), no images, no frameworks.
-- Content lives in two places in `index.html`: the static `whoami` block in `<body>` and the `help` markup in `<noscript id="help-src">` (help no longer runs on load; the "Dig deeper" button beside the LinkedIn CTA runs it, and no-JS visitors see the noscript copy), and the `PROJECTS`, `WRITEUPS`, `COMPETITIONS`, `LINKS` arrays at the top of the `<script>`. Edit data there rather than adding markup.
+- Content lives in two places in `index.html`: the static `whoami` block in `<body>` and the `help` markup in `<noscript id="help-src">` (help no longer runs on load; the "Dig Deeper" button beside the LinkedIn CTA runs it, and no-JS visitors see the noscript copy), and the `PROJECTS`, `WRITEUPS`, `COMPETITIONS`, `LINKS` arrays at the top of the `<script>`. Edit data there rather than adding markup.
 - `/resume` is a redirect page (`resume/index.html`) pointing at the newest PDF in `resume/`. New resume = add the PDF, update the filename in that page.
 - `/resume` is kept out of search: `robots.txt` disallows it and the redirect page carries `<meta name="robots" content="noindex">`. Keep both when changing resume files — the URL stays public and shareable, it's just not crawled.
 - LinkedIn (`https://www.linkedin.com/in/yegorkryvenka`) is the primary call to action; everything else is secondary.
