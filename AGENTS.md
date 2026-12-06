@@ -4,7 +4,7 @@ Personal link page for Yegor H. Kryvenka (GitHub Pages, served from `main`).
 
 ## Conventions
 
-- Single file: `index.html` holds all HTML, CSS and JS. No build step, no dependencies beyond Google Fonts (JetBrains Mono).
+- Single file: `index.html` holds all HTML, CSS and JS. No build step, no dependencies beyond Google Fonts (Geist Mono for body text, Geist Pixel for the name, counter and headings; Geist Pixel has one weight, so those stay at 400).
 - Keep it simple and fast: dark terminal aesthetic, one accent color (`--acc: #6ee4a5`), no images, no frameworks.
 - Content lives in two places in `index.html`: the static `whoami` / `help` blocks in `<body>`, and the `PROJECTS`, `WRITEUPS`, `COMPETITIONS`, `LINKS` arrays at the top of the `<script>`. Edit data there rather than adding markup.
 - `/resume` is a redirect page (`resume/index.html`) pointing at the newest PDF in `resume/`. New resume = add the PDF, update the filename in that page.
