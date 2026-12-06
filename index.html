@@ -15,7 +15,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0b0c'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Menlo,Consolas,monospace' font-size='30' font-weight='700' fill='%236ee4a5'%3E%3E_%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;700&family=Geist+Pixel&display=swap">
 
   <style>
     *, *::before, *::after { box-sizing: border-box; }
@@ -41,7 +41,7 @@
       min-height: 100vh;
       background: var(--bg) radial-gradient(rgba(231, 231, 227, 0.07) 1px, transparent 1px) 0 0 / 24px 24px;
       color: var(--fg);
-      font: 400 14px/1.6 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+      font: 400 14px/1.6 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -96,6 +96,8 @@
     .kv dd .sub { display: block; color: var(--dim); }
 
     .counter { color: var(--acc); font-weight: 700; }
+    /* Geist Pixel ships one weight; 400 avoids faux bold */
+    .name, .counter, .doc h2 { font-family: 'Geist Pixel', 'Geist Mono', monospace; font-weight: 400; }
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 10px;
