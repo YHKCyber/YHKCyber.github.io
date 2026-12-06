@@ -71,7 +71,7 @@
     }
 
     .entry { margin-bottom: 28px; }
-    .entry:has(> .body) ~ .entry:has(> .body) { border-top: 1px solid var(--line); padding-top: 28px; }
+    .entry:has(> .body) ~ .entry:has(> .body):not(.quiet) { border-top: 1px solid var(--line); padding-top: 28px; }
     .entry .body { margin-top: 2px; }
 
     .cmdline { color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -381,9 +381,9 @@
     return segs;
   }
 
-  function entry(cmdText, html, dir = cwd) {
+  function entry(cmdText, html, dir = cwd, quiet = false) {
     const sec = document.createElement('section');
-    sec.className = 'entry';
+    sec.className = quiet ? 'entry quiet' : 'entry'; // quiet = navigation commands, no divider
     sec.innerHTML = `<div class="cmdline"><span class="ps1">${ps1(dir)}</span> ${esc(cmdText)}</div>` +
       (html ? `<div class="body">${html}</div>` : '');
     out.appendChild(sec);
@@ -521,11 +521,11 @@
     writeups: { run: args => (args[0] ? writeupDoc(args[0]) : writeupList()) },
     ctf:      { run: () => ctfList() },
     ls:       { run: ls },
-    cd:       { run: cd },
+    cd:       { quiet: true, run: cd },
     cat:      { run: cat },
     open:     { run: open },
     clear:    { run: () => CLEAR },
-    pwd:      { run: () => esc('/home/yegor' + (cwd ? '/' + cwd : '')) },
+    pwd:      { quiet: true, run: () => esc('/home/yegor' + (cwd ? '/' + cwd : '')) },
     cowsay:   { hidden: true, run: cowsay },
     'xdg-open': { hidden: true, run: open },
     sudo:     { hidden: true, run: () => errLine('yegor is not in the sudoers file. This incident will be reported.') },
@@ -550,7 +550,7 @@
       : errLine(`bash: ${esc(tokens[0])}: command not found`) + `<div class="dim">type ${chip('help', 'help')} to see what's available</div>`;
 
     if (html === CLEAR) out.innerHTML = '';
-    else entry(line, html, dirBefore);
+    else entry(line, html, dirBefore, !!cmd?.quiet);
 
     scrollToPrompt();
     if (finePointer || !fromButton) input.focus({ preventScroll: true });
