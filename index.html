@@ -83,6 +83,7 @@
     .err { color: var(--err); }
     .acc { color: var(--acc); }
     .ls { white-space: pre-wrap; }
+    .cow { margin: 0; font: inherit; line-height: 1.25; white-space: pre; overflow-x: auto; }
 
     /* ── whoami block ──────────────────────────────────── */
     .name {
@@ -355,10 +356,35 @@
     });
   }
 
-  function entry(cmdText, html) {
+  /* ── filesystem: ~ holds three dirs; cwd is '' (home) or one of them ── */
+  const DIRS = ['projects', 'writeups', 'links'];
+  let cwd = '';
+  const ps1 = dir => `<b>yegor@yhk</b>:~${dir ? '/' + esc(dir) : ''}$`;
+  const promptLabel = form.querySelector('label');
+
+  const fileExists = (dir, name) =>
+    (dir === 'projects' && PROJECTS.some(p => p.slug === name)) || (dir === 'writeups' && WRITEUPS.some(w => w.slug === name));
+
+  // Resolve a path against cwd into segments under ~ ([] = home). Returns null if it can't exist.
+  function resolve(path) {
+    let segs = path.startsWith('~') ? [] : path.startsWith('/home/yegor') ? [] : cwd ? [cwd] : [];
+    const rest = path.replace(/^~|^\/home\/yegor/, '');
+    if (path.startsWith('/') && !path.startsWith('/home/yegor')) return null;
+    for (const part of rest.split('/')) {
+      if (!part || part === '.') continue;
+      if (part === '..') segs.pop(); // shortcut: can't go above ~, which is fine for this site
+      else segs.push(part);
+    }
+    if (segs.length && !DIRS.includes(segs[0])) return null;
+    if (segs.length > 2) return null;
+    if (segs.length === 2 && !fileExists(segs[0], segs[1])) return null;
+    return segs;
+  }
+
+  function entry(cmdText, html, dir = cwd) {
     const sec = document.createElement('section');
     sec.className = 'entry';
-    sec.innerHTML = `<div class="cmdline"><span class="ps1"><b>yegor@yhk</b>:~$</span> ${esc(cmdText)}</div>` +
+    sec.innerHTML = `<div class="cmdline"><span class="ps1">${ps1(dir)}</span> ${esc(cmdText)}</div>` +
       (html ? `<div class="body">${html}</div>` : '');
     out.appendChild(sec);
     animateCounters(sec);
@@ -377,10 +403,10 @@
   /* ── renderers ────────────────────────────────────────── */
   function projectList() {
     const rows = PROJECTS.map(p =>
-      `${chip(p.slug, 'cat projects/' + p.slug)}<span>${esc(p.title)} <span class="dim">— ${esc(p.org)}</span></span>`
+      `${chip(p.slug, 'cat ~/projects/' + p.slug)}<span>${esc(p.title)} <span class="dim">— ${esc(p.org)}</span></span>`
     ).join('');
     const n = PROJECTS.length;
-    return `<div class="dim">${n} project${n === 1 ? '' : 's'} — click ${n === 1 ? 'it' : 'one'}, or run cat projects/&lt;name&gt;</div><div class="grid stack">${rows}</div>`;
+    return `<div class="dim">${n} project${n === 1 ? '' : 's'} — click ${n === 1 ? 'it' : 'one'}, or run cat ${cwd === 'projects' ? '' : 'projects/'}&lt;name&gt;</div><div class="grid stack">${rows}</div>`;
   }
 
   function projectDoc(slug) {
@@ -401,10 +427,10 @@
   function writeupList() {
     if (!WRITEUPS.length) {
       return `<div>writeups/ is empty <span class="dim">— first up: the Pi bastion host build, then CTF write-ups.</span></div>
-        <div class="chips">${chip('bastion', 'cat projects/bastion')}${linkChip('follow on linkedin', 'linkedin')}</div>`;
+        <div class="chips">${chip('bastion', 'cat ~/projects/bastion')}${linkChip('follow on linkedin', 'linkedin')}</div>`;
     }
     const rows = WRITEUPS.map(w =>
-      `${chip(w.slug, 'cat writeups/' + w.slug)}<span>${esc(w.title)} <span class="dim">— ${esc(w.date)}</span></span>`
+      `${chip(w.slug, 'cat ~/writeups/' + w.slug)}<span>${esc(w.title)} <span class="dim">— ${esc(w.date)}</span></span>`
     ).join('');
     return `<div class="dim">${WRITEUPS.length} write-ups</div><div class="grid stack">${rows}</div>`;
   }
@@ -432,21 +458,51 @@
   }
 
   function ls(args) {
-    const dir = (args.find(a => !a.startsWith('-')) || '').replace(/^\.\//, '').replace(/\/+$/, '');
-    if (!dir || dir === '.' || dir === '~') return `<div class="ls">projects/  writeups/  links/</div>`;
-    if (dir === 'projects') return projectList();
-    if (dir === 'writeups') return writeupList();
-    if (dir === 'links') return linkList();
-    return errLine(`ls: cannot access '${esc(dir)}': No such file or directory`);
+    const path = args.find(a => !a.startsWith('-')) || '.';
+    const segs = resolve(path);
+    if (!segs || segs.length > 1) return errLine(`ls: cannot access '${esc(path)}': No such file or directory`);
+    if (!segs.length) return `<div class="ls">projects/  writeups/  links/</div>`;
+    return { projects: projectList, writeups: writeupList, links: linkList }[segs[0]]();
   }
 
   function cat(args) {
     const path = args[0];
     if (!path) return `<div class="dim">usage: cat projects/&lt;name&gt;</div>`;
-    const m = path.match(/^(?:\.\/)?(projects|writeups)\/([\w-]+?)(?:\.md)?$/);
-    if (m && m[1] === 'projects') return projectDoc(m[2]);
-    if (m && m[1] === 'writeups') return writeupDoc(m[2]);
+    const segs = resolve(path.replace(/\.md$/, ''));
+    if (segs && segs.length < 2) return errLine(`cat: ${esc(path)}: Is a directory`);
+    if (segs && segs[0] === 'projects') return projectDoc(segs[1]);
+    if (segs && segs[0] === 'writeups') return writeupDoc(segs[1]);
     return errLine(`cat: ${esc(path)}: No such file or directory`);
+  }
+
+  function cd(args) {
+    const path = args[0] || '~';
+    const segs = resolve(path);
+    if (!segs) return errLine(`bash: cd: ${esc(path)}: No such file or directory`);
+    if (segs.length > 1) return errLine(`bash: cd: ${esc(path)}: Not a directory`);
+    cwd = segs[0] || '';
+    promptLabel.innerHTML = ps1(cwd);
+    return '';
+  }
+
+  function cowsay(args) {
+    const text = args.join(' ') || 'Have you tried turning it off and on again?';
+    const lines = text.match(/.{1,38}(\s|$)|\S{39,}/g).map(l => l.trim());
+    const w = Math.max(...lines.map(l => l.length));
+    const pad = l => l + ' '.repeat(w - l.length);
+    const bubble = lines.length === 1 ? [`< ${pad(lines[0])} >`] : lines.map((l, i) => {
+      const [a, b] = i === 0 ? ['/', '\\'] : i === lines.length - 1 ? ['\\', '/'] : ['|', '|'];
+      return `${a} ${pad(l)} ${b}`;
+    });
+    const cow = [
+      ' ' + '_'.repeat(w + 2), ...bubble, ' ' + '-'.repeat(w + 2),
+      '        \\   ^__^',
+      '         \\  (oo)\\_______',
+      '            (__)\\       )\\/\\',
+      '                ||----w |',
+      '                ||     ||',
+    ].join('\n');
+    return `<pre class="ls cow">${esc(cow)}</pre>`;
   }
 
   function open(args) {
@@ -465,10 +521,12 @@
     writeups: { run: args => (args[0] ? writeupDoc(args[0]) : writeupList()) },
     ctf:      { run: () => ctfList() },
     ls:       { run: ls },
+    cd:       { run: cd },
     cat:      { run: cat },
     open:     { run: open },
     clear:    { run: () => CLEAR },
-    pwd:      { hidden: true, run: () => '/home/yegor' },
+    pwd:      { run: () => esc('/home/yegor' + (cwd ? '/' + cwd : '')) },
+    cowsay:   { hidden: true, run: cowsay },
     'xdg-open': { hidden: true, run: open },
     sudo:     { hidden: true, run: () => errLine('yegor is not in the sudoers file. This incident will be reported.') },
   };
@@ -483,6 +541,7 @@
     history.push(line);
     hIdx = history.length;
 
+    const dirBefore = cwd;
     const tokens = line.split(/\s+/);
     const name = tokens[0].toLowerCase();
     const cmd = COMMANDS[name];
@@ -491,7 +550,7 @@
       : errLine(`bash: ${esc(tokens[0])}: command not found`) + `<div class="dim">type ${chip('help', 'help')} to see what's available</div>`;
 
     if (html === CLEAR) out.innerHTML = '';
-    else entry(line, html);
+    else entry(line, html, dirBefore);
 
     scrollToPrompt();
     if (finePointer || !fromButton) input.focus({ preventScroll: true });
@@ -507,9 +566,11 @@
       cands = Object.keys(COMMANDS).filter(c => !COMMANDS[c].hidden);
     } else {
       const head = before.trim().split(/\s+/)[0];
-      if (head === 'cat' || head === 'ls') {
-        cands = ['projects/', 'writeups/', 'links/',
-          ...PROJECTS.map(p => 'projects/' + p.slug), ...WRITEUPS.map(w => 'writeups/' + w.slug)];
+      if (head === 'cat' || head === 'ls' || head === 'cd') {
+        const files = { projects: PROJECTS.map(p => p.slug), writeups: WRITEUPS.map(w => w.slug), links: [] };
+        cands = cwd
+          ? ['../', ...DIRS.filter(d => d !== cwd).map(d => '../' + d + '/'), ...(head === 'cd' ? [] : files[cwd])]
+          : DIRS.flatMap(d => [d + '/', ...(head === 'cd' ? [] : files[d].map(f => d + '/' + f))]);
       } else if (head === 'projects') cands = PROJECTS.map(p => p.slug);
       else if (head === 'writeups') cands = WRITEUPS.map(w => w.slug);
       else if (head === 'open' || head === 'xdg-open') cands = Object.keys(LINKS);
